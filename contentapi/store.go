@@ -73,6 +73,12 @@ type Override struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+type AssetContent struct {
+	Version string `json:"version"`
+	Asset   Asset  `json:"asset"`
+	Body    []byte `json:"body"`
+}
+
 type overrideRecord struct {
 	Override
 	ContentBase64 string `json:"content_base64"`
@@ -184,6 +190,68 @@ func (s *Store) PreviewCandidate() (Preview, error) {
 		return Preview{}, err
 	}
 	return preview, nil
+}
+
+func (s *Store) ReadCandidateAsset(assetID string) (AssetContent, error) {
+	return s.readSelectedAsset("candidate", assetID)
+}
+
+func (s *Store) ReadAdoptedAsset(assetID string) (AssetContent, error) {
+	return s.readSelectedAsset("adopted", assetID)
+}
+
+func (s *Store) readSelectedAsset(selection, assetID string) (AssetContent, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !safeOverrideID.MatchString(assetID) {
+		return AssetContent{}, errors.New("invalid asset ID")
+	}
+	state, err := s.loadState()
+	if err != nil {
+		return AssetContent{}, err
+	}
+	version := state.CandidateVersion
+	kind := "candidates"
+	if selection == "adopted" {
+		version = state.AdoptedVersion
+		kind = "adopted"
+	}
+	if version == "" {
+		return AssetContent{}, fmt.Errorf("no %s snapshot is selected", selection)
+	}
+	manifest, err := s.loadManifest(kind, version)
+	if err != nil {
+		return AssetContent{}, err
+	}
+	for _, asset := range manifest.Assets {
+		if asset.ID != assetID {
+			continue
+		}
+		body, err := os.ReadFile(filepath.Join(s.snapshotDir(kind, version), "assets", asset.ReleaseName))
+		if err != nil {
+			return AssetContent{}, err
+		}
+		if err := VerifyAsset(manifest, asset.ReleaseName, body); err != nil {
+			return AssetContent{}, err
+		}
+		return AssetContent{Version: version, Asset: asset, Body: body}, nil
+	}
+	return AssetContent{}, fmt.Errorf("asset %q is not present in the %s snapshot", assetID, selection)
+}
+
+func (s *Store) AdoptedVersions() ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	state, err := s.loadState()
+	if err != nil {
+		return nil, err
+	}
+	versions := append([]string(nil), state.History...)
+	if state.AdoptedVersion != "" {
+		versions = appendUnique(versions, state.AdoptedVersion)
+	}
+	sort.Strings(versions)
+	return versions, nil
 }
 
 func (s *Store) AdoptCandidate(confirmVersion string) error {

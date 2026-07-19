@@ -16,8 +16,9 @@ const (
 )
 
 var (
-	idPattern     = regexp.MustCompile(`^[a-z0-9]+(?:[._-][a-z0-9]+)*$`)
-	sha256Pattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	idPattern      = regexp.MustCompile(`^[a-z0-9]+(?:[._-][a-z0-9]+)*$`)
+	sha256Pattern  = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	versionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$`)
 )
 
 type Manifest struct {
@@ -76,7 +77,7 @@ func (m Manifest) Validate() error {
 	if m.SchemaVersion != SchemaVersion || m.DSLVersion != DSLVersion {
 		return errors.New("unsupported manifest schema or DSL version")
 	}
-	if !validID(m.ReleaseID) || strings.TrimSpace(m.Version) == "" || m.PublishedAt.IsZero() {
+	if !validID(m.ReleaseID) || !validVersion(m.Version) || m.PublishedAt.IsZero() {
 		return errors.New("release_id, version and published_at are required")
 	}
 	if len(m.Assets) == 0 {
@@ -92,7 +93,7 @@ func (m Manifest) Validate() error {
 		if asset.Type != "tutorial" && asset.Type != "template-metadata" && asset.Type != "template" && asset.Type != "image" {
 			return fmt.Errorf("unsupported asset type %q", asset.Type)
 		}
-		if asset.Version == "" || asset.MediaType == "" {
+		if !validVersion(asset.Version) || asset.MediaType == "" {
 			return fmt.Errorf("asset %q is missing version or media_type", asset.ID)
 		}
 		if _, ok := seenIDs[asset.ID]; ok {
@@ -112,7 +113,7 @@ func (m Manifest) Validate() error {
 }
 
 func (t Tutorial) Validate() error {
-	if t.SchemaVersion != SchemaVersion || !validID(t.ID) || t.Version == "" || t.Title == "" {
+	if t.SchemaVersion != SchemaVersion || !validID(t.ID) || !validVersion(t.Version) || t.Title == "" {
 		return errors.New("invalid tutorial metadata")
 	}
 	if t.Locale != "zh-CN" && t.Locale != "en-US" {
@@ -157,7 +158,7 @@ func (a AssetRef) Validate() error {
 }
 
 func (m TemplateMetadata) Validate() error {
-	if m.SchemaVersion != SchemaVersion || !validID(m.ID) || m.Version == "" || m.Name == "" {
+	if m.SchemaVersion != SchemaVersion || !validID(m.ID) || !validVersion(m.Version) || m.Name == "" {
 		return errors.New("invalid template metadata")
 	}
 	if m.DSLVersion != DSLVersion || !safeRelativePath(m.TemplatePath) {
@@ -196,7 +197,8 @@ var AllowedVariables = map[string]bool{
 	"provider.features":              true,
 }
 
-func validID(value string) bool { return idPattern.MatchString(value) }
+func validID(value string) bool      { return idPattern.MatchString(value) }
+func validVersion(value string) bool { return versionPattern.MatchString(value) }
 
 func safeRelativePath(value string) bool {
 	if value == "" || filepath.IsAbs(value) {

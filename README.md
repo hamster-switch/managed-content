@@ -22,6 +22,12 @@ later under `content/tutorials/` following
 template is editable as ordinary text under `content/templates/`; publishing a
 new common version does not mutate an administrator's site copy.
 
+Gateway implementations can reuse `contentapi.Store` for verified candidates,
+three-way previews, explicit adoption/rejection, site overrides and rollback.
+The `imagecache` package provides HTTPS-only image upload/fetch/cache handling,
+per-connection DNS/IP checks, redirect checks and byte/MIME/pixel limits. See
+[`docs/adoption-and-image-cache.md`](docs/adoption-and-image-cache.md).
+
 ## Trust root
 
 The private signing seed is stored only in the repository Actions secret

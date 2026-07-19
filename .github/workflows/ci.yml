@@ -18,5 +18,20 @@ jobs:
           go-version-file: go.mod
           cache: true
       - run: go test ./...
+      - run: go test -race ./...
       - run: go vet ./...
       - run: go run ./cmd/managed-content validate --source content --version 0.0.0-ci --ack-warning SECRET_OUTPUT
+      - name: Verify configured signing key matches embedded trust root
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          HAMSTER_CONTENT_ED25519_PRIVATE_KEY: ${{ secrets.HAMSTER_CONTENT_ED25519_PRIVATE_KEY }}
+        run: |
+          test -n "$HAMSTER_CONTENT_ED25519_PRIVATE_KEY"
+          go run ./cmd/managed-content build \
+            --source content \
+            --output dist/signing-smoke \
+            --version 0.0.0-ci \
+            --ack-warning SECRET_OUTPUT
+          go run ./cmd/managed-content verify \
+            --manifest dist/signing-smoke/manifest.json \
+            --signature dist/signing-smoke/manifest.json.sig

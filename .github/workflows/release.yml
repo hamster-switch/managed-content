@@ -33,6 +33,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           test -n "$HAMSTER_CONTENT_ED25519_PRIVATE_KEY"
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
           go run ./cmd/managed-content build \
             --source content \
             --output dist \

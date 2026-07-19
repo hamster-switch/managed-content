@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamster-switch/managed-content/schemas/context-v1.schema.json",
+  "title": "Closed Hamster template context v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subscription", "endpoint", "providers", "settings_config"],
+  "properties": {
+    "subscription": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "client_credential"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "client_credential": { "type": "string" }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_url"],
+      "properties": { "base_url": { "type": "string", "format": "uri" } }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "application", "group", "sort", "models", "aliases", "pricing", "features"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "application": { "type": "string" },
+          "group": { "type": "string" },
+          "sort": { "type": "integer" },
+          "models": { "type": "array" },
+          "aliases": { "type": "object" },
+          "pricing": { "type": ["object", "null"] },
+          "features": { "type": "object" }
+        }
+      }
+    },
+    "settings_config": { "type": ["object", "array", "string", "number", "boolean", "null"] }
+  }
+}

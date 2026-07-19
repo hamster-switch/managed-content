@@ -1,0 +1,19 @@
+version: 1
+subscription:
+  id: {{subscription.id}}
+  name: {{subscription.name}}
+  endpoint: {{endpoint.base_url}}
+  client_credential: {{subscription.client_credential}}
+providers:
+{{#providers}}
+  - id: {{provider.id}}
+    name: {{provider.name}}
+    application: {{provider.application}}
+    group: {{provider.group}}
+    sort: {{provider.sort}}
+    models: {{provider.models}}
+    aliases: {{provider.aliases}}
+    pricing: {{provider.pricing}}
+    features: {{provider.features}}
+{{/providers}}
+settings_config: {{settings_config}}

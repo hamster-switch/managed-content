@@ -1,0 +1,55 @@
+name: release-signed-content
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Content version without v prefix
+        required: true
+        type: string
+      ack_secret_output:
+        description: Confirm the template intentionally emits the subscription client credential
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hamster-switch/managed-content' && inputs.ack_secret_output
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go test ./...
+      - name: Validate, build and sign snapshot
+        env:
+          HAMSTER_CONTENT_ED25519_PRIVATE_KEY: ${{ secrets.HAMSTER_CONTENT_ED25519_PRIVATE_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          test -n "$HAMSTER_CONTENT_ED25519_PRIVATE_KEY"
+          go run ./cmd/managed-content build \
+            --source content \
+            --output dist \
+            --version "$VERSION" \
+            --ack-warning SECRET_OUTPUT
+      - name: Publish immutable formal Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="content-v${VERSION}"
+          git rev-parse "$TAG" >/dev/null 2>&1 || {
+            echo "An annotated, pushed tag $TAG is required" >&2
+            exit 1
+          }
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag

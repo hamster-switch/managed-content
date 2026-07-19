@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamster-switch/managed-content/schemas/tutorial.schema.json",
+  "title": "Hamster managed tutorial v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "version", "locale", "title", "steps"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string" },
+    "version": { "type": "string" },
+    "locale": { "enum": ["zh-CN", "en-US"] },
+    "title": { "type": "string", "minLength": 1 },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "body_md"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string", "minLength": 1 },
+          "body_md": { "type": "string", "minLength": 1 },
+          "optional": { "type": "boolean" },
+          "assets": { "type": "array" }
+        }
+      }
+    }
+  }
+}

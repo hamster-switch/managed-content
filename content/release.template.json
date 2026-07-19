@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "release_id": "official-common-content",
+  "version": "filled-by-builder",
+  "published_at": "2000-01-01T00:00:00Z",
+  "dsl_version": "hamster-template/v1",
+  "assets": [
+    {
+      "id": "generic-subscription-template-metadata",
+      "path": "templates/generic-subscription.template.json",
+      "release_name": "generic-subscription.template.json",
+      "type": "template-metadata",
+      "version": "1.0.0",
+      "sha256": "filled-by-builder",
+      "media_type": "application/json"
+    },
+    {
+      "id": "generic-subscription-template",
+      "path": "templates/generic-subscription.yaml.tmpl",
+      "release_name": "generic-subscription.yaml.tmpl",
+      "type": "template",
+      "version": "1.0.0",
+      "sha256": "filled-by-builder",
+      "media_type": "application/x-yaml"
+    }
+  ]
+}

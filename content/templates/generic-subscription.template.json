@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "generic-subscription",
+  "version": "1.0.0",
+  "name": "通用配置订阅模板",
+  "dsl_version": "hamster-template/v1",
+  "template_path": "templates/generic-subscription.yaml.tmpl",
+  "allowed_variables": [
+    "subscription.id",
+    "subscription.name",
+    "subscription.client_credential",
+    "endpoint.base_url",
+    "settings_config",
+    "provider.id",
+    "provider.name",
+    "provider.application",
+    "provider.group",
+    "provider.sort",
+    "provider.models",
+    "provider.aliases",
+    "provider.pricing",
+    "provider.features"
+  ]
+}

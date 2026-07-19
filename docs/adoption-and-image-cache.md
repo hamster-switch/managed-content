@@ -24,6 +24,9 @@ Tutorial previews classify stable step IDs as added, modified or deleted and
 flag an override conflict when a changed/deleted remote step has a site layer.
 Template bodies are never auto-merged. A changed common template body or its
 metadata flags the stable template ID when a site template override exists.
+Read-only APIs return candidate and adopted bodies by stable asset ID and list
+the available adopted history, allowing gateway UIs to render candidate/current/
+rollback comparisons without reading store paths directly.
 
 ## Images
 

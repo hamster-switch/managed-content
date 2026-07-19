@@ -45,6 +45,10 @@ func TestStoreStagesPreviewsAdoptsAndRollsBackWithoutOverwritingOverrides(t *tes
 	if err := store.AdoptCandidate("2.0.0"); err != nil {
 		t.Fatal(err)
 	}
+	candidateAsset, err := store.ReadCandidateAsset("configuration-guide")
+	if err != nil || candidateAsset.Version != "2.0.0" || !strings.Contains(string(candidateAsset.Body), "remote changed body") {
+		t.Fatalf("candidate asset read failed: %#v %v", candidateAsset, err)
+	}
 	if err := store.Rollback("1.0.0"); err != nil {
 		t.Fatal(err)
 	}
@@ -54,6 +58,14 @@ func TestStoreStagesPreviewsAdoptsAndRollsBackWithoutOverwritingOverrides(t *tes
 	}
 	if preview.AdoptedVersion != "1.0.0" {
 		t.Fatalf("rollback did not switch adopted snapshot: %#v", preview)
+	}
+	adoptedAsset, err := store.ReadAdoptedAsset("configuration-guide")
+	if err != nil || adoptedAsset.Version != "1.0.0" || !strings.Contains(string(adoptedAsset.Body), "original body") {
+		t.Fatalf("adopted asset read failed: %#v %v", adoptedAsset, err)
+	}
+	versions, err := store.AdoptedVersions()
+	if err != nil || len(versions) != 2 || versions[0] != "1.0.0" || versions[1] != "2.0.0" {
+		t.Fatalf("unexpected adopted history: %#v %v", versions, err)
 	}
 	overrides, err := store.ListOverrides()
 	if err != nil || len(overrides) != 1 || overrides[0].SHA256 != override.SHA256 {
